@@ -5,4 +5,7 @@
 * VESC-Tool
 * PyCharm
 * Logitech GamePad
-* 3 Jumper Cables(not the car ones)
+* 3 Jumper Cables
+* The Car
+* Jetson TX1
+* The Cars VESC
