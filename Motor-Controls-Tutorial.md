@@ -60,28 +60,75 @@ Although the included libraries allow us to simplify writing the motor, we want 
 
 **_At this point if you are not familiar with Object-Oriented Programming concepts you should stop and read [this](https://www.tutorialspoint.com/python/python_classes_objects.htm) and make sure you understand it_**
 
-***
 
 ## The Motor Class:
 We built our class with safety and expandability in mind. We want to make sure that if something goes wrong that the motor stops in a safe and predefined way, at no point do we want the motor to act outside of our control. 
 
-***
-Currently the motor controller script works by setting the current to pass through the motor. Because of the way our FSESC is configured we pass this value through to the motor in the background multiple times per second. Here is the loop that is being repeated:
+The resulting class looks similar to this:
+```python
+class Motor:
+
+    def __init__(self, serial_connection):
+        
+        try:
+            self.FSESC = serial_connection
+        except:
+            raise Exception('COULD NOT CONNECT TO FSESC')
+
+        # Init basic variables likes the current and when finished:
+        print("FSESC Connected")
+
+    def exit(self):
+        self.active = False
+        
+
+    def run(self):
+        while self.active:
+
+            # Constantly write stored current to FSESC
+
+    def set_current(self, value):
+        # Sets Current
+
+```
+
+Now if you have much knowledge in programming methods you should realize that the `run()` method will block anything else from happening resulting in a infinite loop. This is a very difficult problem to solve as we need to be constantly writing to the FSESC without blocking the rest of the code. There are many ways this could be done and all of them make our code extremely dangerous and confusing...
+
+> Also if you look at the `__init__()` parameters you should see the serial connector is passed into it as an argument, this is done so we can keep all serial initializations in one place.
+
+### Threading
+What we want is a process running separately from the rest of the code. Python offers a solution in threading. Threading allows us to **simulate** two different processes running side by side. However the way Python handles threads prevents variables from being shared across threads. So if we start a looping thread constantly sending a current to the FSESC but then change the current from the main thread, it will have no impact on the looping thread. This is done by Python to prevent us from pointing a gun at our foot. Luckily there are ways to get around Pythons "good practices."
+
+```python
+from threading import Thread
+
+def threaded(fn):
+    def wrapper(*args, **kwargs):
+        thread = threading.Thread(target=fn, args=args, kwargs=kwargs)
+        thread.start()
+        return thread
+    return wrapper
+```
+
+For the sake of this guide I'm not going to explain this besides saying its a wrapper for a function or method. To use it in our class we simply put:
+
 ```python
 @threaded
 def run(self):
-    while self.active:
-
-        self.current_time = time.time()
-        if self.current_time != self.previous_time:
-            print("Current: ", self.current)
-            try:
-                self.FSESC.write(self.current_packet(self.current))
-                self.FSESC.flush()
-            except:
-                raise Exception("COULD NOT WRITE TO FSESC")
-            self.previous_time = time.time()
+        while self.active:
+            # Constantly write stored current to FSESC
 ```
 
-Simply the loop writes the specified current to the FSESC for every moment in time that hasn't already passed.
+And now when we call `motor_Object.run()` a separate thread is created where the signal is constantly being written if you want to be able to control it like a normal thread you can simply store it to a variable such as:
+
+```python
+running_Thread = motor_Object.run()
+```
+
+With this working we can now create a safe motor class constantly looping without us ever wanting to think about the fact that there are now two threads.
+
+Here is a link to our final code: [Motor.py](https://github.com/BHS-AV/software/blob/master/control_scheme/Motor.py)
+
+
+
 
