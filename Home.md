@@ -1,1 +1,1 @@
-The Software Wiki Where we document and describe how our code works and how to use it.
+The Software Library is how we bridge our hardware to our software. Proper use of the library will enable the user  to programmatically manipulate the Motor and Servo as well as parse data from the Lidar and IMU units attached to a Jetson TX1.
