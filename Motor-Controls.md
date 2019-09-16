@@ -1,4 +1,4 @@
-## Motor
+# Motor
 
 The goal of this library is simply to write a program that can control how much we want the wheel to spin. Or more technically we want to be able to control how much current is running through the motor while making it as safe and fail proof as possible.
 
@@ -52,13 +52,18 @@ port_Object.flush()
 
 ```
 
-### Encapsulation
-
-
 ### Complications
 If you were to run the code above you might notice that it either doesn't spin the wheel or it only spins for a couple seconds before fading out. As far as we can tell this is because the FSESC is setup in such a way that it immediately moves on to the next packet which in this case is nothing so the current is set to 3000 for one cycle before falling to 0. If you were to encase the serial write command to loop it would stay at 3000 until the loop exit condition is met.
 
+### Encapsulation
+Although the included libraries allow us to simplify writing the motor, we want to simplify it even further. Not just so we can write more pythonic code but also so we can ensure the values passed are safe. To do this we created a class file with individual methods and variables for controlling the motor.
 
+**_At this point if you are not familiar with Object-Oriented Programming concepts you should stop and read [this](https://www.tutorialspoint.com/python/python_classes_objects.htm) and make sure you understand it_**
+
+***
+
+## The Motor Class:
+We built our class with safety and expandability in mind. We want to make sure that if something goes wrong that the motor stops in a safe and predefined way, at no point do we want the motor to act outside of our control. 
 
 ***
 Currently the motor controller script works by setting the current to pass through the motor. Because of the way our FSESC is configured we pass this value through to the motor in the background multiple times per second. Here is the loop that is being repeated:
@@ -79,7 +84,4 @@ def run(self):
 ```
 
 Simply the loop writes the specified current to the FSESC for every moment in time that hasn't already passed.
-
-
-
 
